@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useMediaQuery } from "react-responsive";
 import PropTypes from "prop-types";
@@ -145,7 +145,7 @@ const MapComponent = ({ routeData, index, travelMode }) => {
           });
           markersRef.current.push(endMarker);
 
-          markersRef.current.forEach((marker, idx) => {
+          markersRef.current.forEach((marker) => {
             const infoWindow = new window.google.maps.InfoWindow({
               content: `<b>${marker.getTitle()}</b>`,
             });
@@ -181,7 +181,7 @@ const MapComponent = ({ routeData, index, travelMode }) => {
     <div
       ref={mapRef}
       style={{ height: "100%", width: "100%" }}
-      className="rounded-md shadow-lg"
+      className=""
     />
   );
 };
@@ -198,20 +198,20 @@ MapComponent.propTypes = {
 };
 
 const RouteInfo = ({ routeData, emissions, weather, airQuality, start, end, index, packageWeight }) => (
-  <div className="bg-white/30 p-4 rounded-md shadow-md mb-4 backdrop-blur">
-    <h2 className="text-lg font-semibold text-gray-800 mb-2">
-      {index === null ? "Best Route" : `Alternative Route ${index + 1}`} from {start} to {end}
+  <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
+    <h2 className="text-lg font-semibold text-stone-900 mb-2">
+      {index === null ? "Best route" : `Other route ${index + 1}`} from {start} to {end}
     </h2>
-    <div className="space-y-1 text-sm text-gray-600">
-      <p><strong>Distance:</strong> {(routeData.distance / 1000).toFixed(2)} km</p>
-      <p><strong>Duration:</strong> {(routeData.duration / 60).toFixed(2)} minutes</p>
-      <p><strong>Emissions:</strong> {emissions.toFixed(2)} g CO2</p>
+    <div className="space-y-1 text-sm text-stone-600">
+      <p><span className="text-stone-500">Distance:</span> {(routeData.distance / 1000).toFixed(1)} km</p>
+      <p><span className="text-stone-500">Duration:</span> {Math.round(routeData.duration / 60)} min</p>
+      <p><span className="text-stone-500">Emissions:</span> {Math.round(emissions)} g CO₂</p>
       <p>
-        <strong>Weather:</strong> {weather.temperature.toFixed(2)}°C, Wind: {weather.wind_speed.toFixed(2)} km/h,
+        <span className="text-stone-500">Weather:</span> {weather.temperature.toFixed(1)}°C, Wind: {weather.wind_speed.toFixed(1)} m/s,
         Humidity: {weather.humidity}%
       </p>
-      <p><strong>Air Quality Index:</strong> {airQuality}</p>
-      <p><strong>Package Weight:</strong> {packageWeight} kg</p>
+      <p><span className="text-stone-500">Air quality index:</span> {airQuality}</p>
+      <p><span className="text-stone-500">Package weight:</span> {packageWeight} kg</p>
     </div>
   </div>
 );
@@ -342,15 +342,13 @@ const App = () => {
   return (
     <div className="h-screen flex flex-col">
       {/* Header */}
-      <header className="bg-gradient-to-r from-green-500 to-blue-500 p-4 flex items-center justify-between shadow-lg">
-        <h1 className="text-2xl font-extrabold tracking-tight flex items-center gap-2 text-white">
-          <span className="inline-block text-white">Dynamic Route Optimizer</span>
-        </h1>
+      <header className="flex h-16 items-center justify-between border-b border-stone-200 bg-white px-5">
+        <h1 className="text-lg font-semibold">Dynamic Route Optimizer</h1>
         <button
           onClick={() => signOut(auth)}
-          className="px-4 py-1.5 rounded-full bg-gradient-to-r from-green-500 to-blue-500 shadow-md hover:scale-105 hover:from-green-600 hover:to-blue-600 transition-all font-semibold text-white"
+          className="h-11 rounded-lg px-4 font-medium text-stone-700 transition-colors hover:bg-stone-100"
         >
-          Sign Out
+          Sign out
         </button>
       </header>
 
@@ -358,36 +356,25 @@ const App = () => {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel (Inputs and Route Info) */}
         <div
-          className={`glassmorphism-panel ${
-            isMobile ? "w-full" : "w-[400px]"
-          } overflow-y-auto rounded-xl m-4 flex-shrink-0 transition-all duration-300`}
-          style={{
-            background: "rgba(255,255,255,0.28)",
-            boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.18)",
-            border: "1.5px solid rgba(255,255,255,0.25)",
-            backdropFilter: "blur(22px) saturate(180%)",
-            WebkitBackdropFilter: "blur(22px) saturate(180%)",
-            minWidth: isMobile ? undefined : 340,
-            maxWidth: isMobile ? undefined : 440,
-          }}
+          className={`flex-shrink-0 overflow-y-auto border-r border-stone-200 bg-white ${isMobile ? "w-full" : "w-[400px]"}`}
         >
-          <div className="px-6 py-8">
-            <h2 className="text-xl font-extrabold text-gray-800 mb-5 tracking-tight">Route Details</h2>
+          <div className="p-5">
+            <h2 className="mb-5 text-xl font-semibold">Plan a route</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Location 1 (Start)</label>
+                <label className="mb-1.5 block text-sm text-stone-600">From</label>
                 <input
                   type="text"
                   ref={startInputRef}
                   value={start}
                   onChange={(e) => setStart(e.target.value)}
-                  placeholder="Enter start location"
-                  className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400 text-base transition backdrop-blur shadow-inner focus:bg-white/70"
+                  placeholder="Start address"
+                  className="w-full h-11 rounded-lg border border-stone-400 bg-white px-3 text-base focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
                   autoComplete="off"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Location(s) (End)</label>
+                <label className="mb-1.5 block text-sm text-stone-600">To</label>
                 {ends.map((end, idx) => (
                   <div key={idx} className="flex items-center gap-2 mb-2">
                     <input
@@ -395,16 +382,16 @@ const App = () => {
                       ref={el => endInputRefs.current[idx] = el}
                       value={end}
                       onChange={e => handleEndChange(idx, e.target.value)}
-                      placeholder={`Enter end location ${idx + 1}`}
-                      className="flex-1 px-4 py-2 rounded-xl border border-gray-300 bg-white/40 focus:outline-none focus:ring-2 focus:ring-green-400 text-base transition backdrop-blur shadow-inner focus:bg-white/70"
+                      placeholder={`Stop ${idx + 1}`}
+                      className="flex-1 h-11 rounded-lg border border-stone-400 bg-white px-3 text-base focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
                       autoComplete="off"
                     />
                     {ends.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleRemoveEnd(idx)}
-                        className="p-2 rounded-full bg-gradient-to-tr from-green-400 to-blue-400 text-white hover:scale-110 transition-all shadow"
-                        title="Remove"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-stone-100"
+                        aria-label={`Remove stop ${idx + 1}`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -416,40 +403,41 @@ const App = () => {
                 <button
                   type="button"
                   onClick={handleAddEnd}
-                  className="mt-1 px-3 py-1 rounded-full bg-gradient-to-r from-green-500 to-blue-500 text-white font-semibold shadow hover:scale-105 hover:from-green-600 hover:to-blue-600 transition-all"
+                  className="h-11 rounded-lg px-3 font-medium text-blue-800 transition-colors hover:bg-blue-50"
                 >
-                  + Add Destination
+                  Add a stop
                 </button>
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Vehicle Type</label>
+                <label className="mb-1.5 block text-sm text-stone-600">Vehicle</label>
                 <select
                   value={vehicleType}
                   onChange={(e) => setVehicleType(e.target.value)}
-                  className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400 text-base transition backdrop-blur shadow-inner focus:bg-white/70"
+                  className="w-full h-11 rounded-lg border border-stone-400 bg-white px-3 text-base focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
                 >
-                  <option value="car">Driving</option>
+                  <option value="car">Car</option>
                   <option value="flying">Flying</option>
-                  <option value="public-transport">Public Transport</option>
+                  <option value="public-transport">Public transport</option>
                   <option value="truck">Truck</option>
                   <option value="van">Van</option>
                   <option value="bike">Bike</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Package Weight (kg)</label>
+                <label className="mb-1.5 block text-sm text-stone-600">Package weight (kg)</label>
                 <input
                   type="number"
+                  min="0"
                   value={packageWeight}
                   onChange={(e) => setPackageWeight(Number(e.target.value))}
                   placeholder="Enter package weight"
-                  className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400 text-base transition backdrop-blur shadow-inner focus:bg-white/70"
+                  className="w-full h-11 rounded-lg border border-stone-400 bg-white px-3 text-base focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
                 />
               </div>
               <button
                 onClick={handleOptimizeRoute}
                 disabled={loading}
-                className="w-full mt-2 bg-gradient-to-r from-green-500 to-blue-500 text-white py-3 rounded-2xl font-extrabold text-lg shadow-lg hover:scale-105 hover:from-green-600 hover:to-blue-600 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-12 w-full rounded-lg bg-blue-700 font-medium text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -457,18 +445,17 @@ const App = () => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
-                    Optimizing...
+                    Comparing routes
                   </span>
                 ) : (
-                  "Optimize Route"
+                  "Find the best route"
                 )}
               </button>
             </div>
 
             {/* Error Display */}
             {error && (
-              <div className="mt-4 p-3 bg-red-100/60 border border-red-300/60 text-red-700 rounded-lg text-xs backdrop-blur shadow">
-                <p className="font-semibold">Error:</p>
+              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                 <p>{error}</p>
               </div>
             )}
@@ -507,14 +494,14 @@ const App = () => {
                       />
                     ))
                   ) : (
-                    <div className="text-xs text-gray-600 text-center py-2">No alternative routes available.</div>
+                    <div className="text-xs text-stone-600 text-center py-2">No other routes found</div>
                   )
                 )}
                 <button
                   onClick={() => setShowBestRoute(!showBestRoute)}
-                  className="w-full mt-2 bg-gradient-to-r from-green-500 to-blue-500 text-white py-2 rounded-xl font-semibold hover:scale-105 hover:from-green-600 hover:to-blue-600 transition-all text-xs shadow"
+                  className="h-11 w-full rounded-lg border border-stone-300 font-medium transition-colors hover:bg-stone-100"
                 >
-                  {showBestRoute ? "Show Alternative Routes" : "Show Best Route"}
+                  {showBestRoute ? "Show other routes" : "Show the best route"}
                 </button>
               </div>
             )}
@@ -532,8 +519,8 @@ const App = () => {
               ))
             )
           ) : (
-            <div className="h-full bg-gradient-to-br from-gray-200 via-blue-100 to-purple-100 flex items-center justify-center">
-              <p className="text-gray-600 text-lg font-semibold">Enter locations and optimize to see the map</p>
+            <div className="flex h-full items-center justify-center bg-stone-100">
+              <p className="text-lg text-stone-600">Your route will appear here</p>
             </div>
           )}
         </div>
