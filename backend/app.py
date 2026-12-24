@@ -14,7 +14,16 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
-logging.basicConfig(level=logging.DEBUG)
+DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
+logging.basicConfig(level=logging.DEBUG if DEBUG else logging.INFO)
+
+REQUIRED_KEYS = ("GOOGLE_MAPS_API_KEY", "OPENWEATHERMAP_API_KEY", "AQICN_API_KEY", "RAPIDAPI_KEY")
+missing_keys = [key for key in REQUIRED_KEYS if not os.getenv(key)]
+if missing_keys:
+    raise SystemExit(
+        "Missing API keys: " + ", ".join(missing_keys) +
+        ". Copy backend/.env.example to backend/.env and fill them in."
+    )
 
 class RouteOptimizer:
     def __init__(self):
@@ -53,15 +62,16 @@ class RouteOptimizer:
             return route["duration"] + route["distance"] / 100
 
         scored_routes = [(route, heuristic(route)) for route in routes]
-        best_route = min(scored_routes, key=lambda x: x[1])
+        best_index = min(range(len(scored_routes)), key=lambda i: scored_routes[i][1])
+        best_route, best_score = scored_routes[best_index]
 
         other_routes = [
-            {"route": route, "reason": f"Score: {score:.2f} (Best: {best_route[1]:.2f})"}
-            for route, score in scored_routes
-            if route != best_route[0]
+            {"route": route, "reason": f"Score: {score:.2f} (Best: {best_score:.2f})"}
+            for i, (route, score) in enumerate(scored_routes)
+            if i != best_index
         ]
 
-        return {"best_route": best_route[0], "other_routes": other_routes}
+        return {"best_route": best_route, "other_routes": other_routes}
 
     def get_route(self, start, end, vehicle_type, package_weight):
         routes = self.get_routes(start, end)
@@ -108,6 +118,8 @@ class RouteOptimizer:
         }
         response = requests.get(url, params=params)
         data = response.json()
+        if "main" not in data:
+            raise ValueError(f"Weather service error: {data.get('message', 'unknown')}")
         return {
             "temperature": data["main"]["temp"],
             "humidity": data["main"]["humidity"],
@@ -120,6 +132,8 @@ class RouteOptimizer:
         params = {"token": self.aqicn_api_key}
         response = requests.get(url, params=params)
         data = response.json()
+        if data.get("status") != "ok":
+            raise ValueError(f"Air-quality service error: {data.get('data', 'unknown')}")
         return data["data"]["aqi"]
 
     def calculate_emissions(self, start, end, route, vehicle_type, package_weight):
@@ -202,12 +216,18 @@ def optimize_route():
         if not request.is_json:
             raise ValueError("Invalid JSON data")
         data = request.get_json()
-        if data is None:
+        if not isinstance(data, dict):
             raise ValueError("No JSON data received")
+        missing = [f for f in ("start", "end", "vehicle_type", "package_weight") if data.get(f) in (None, "")]
+        if missing:
+            raise ValueError(f"Missing fields: {', '.join(missing)}")
         start = data["start"]
         end = data["end"]
         vehicle_type = data["vehicle_type"]
-        package_weight = data["package_weight"]
+        try:
+            package_weight = float(data["package_weight"])
+        except (TypeError, ValueError):
+            raise ValueError("package_weight must be a number")
 
         result = route_optimizer.get_route(start, end, vehicle_type, package_weight)
         return jsonify(result)
@@ -220,4 +240,4 @@ def optimize_route():
         return jsonify({"error": "An unexpected error occurred. Please try again later."}), 500
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(debug=DEBUG, host="127.0.0.1", port=5000)

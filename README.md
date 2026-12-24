@@ -39,18 +39,21 @@ A sophisticated route optimization tool designed to determine the best travel ro
    pip install -r requirements.txt
    ```
 
-4. Configure API keys in a `.env` file:
-   ```env
-   GOOGLE_MAPS_API_KEY=your_google_maps_api_key
-   AQICN_API_KEY=your_aqicn_api_key
-   OPENWEATHERMAP_API_KEY=your_openweathermap_api_key
-   RAPIDAPI_KEY=your_rapidapi_key
-   ```
+4. Copy `.env.example` to `.env` and fill in the four API keys. The server will not start without them.
 
 5. Launch the Flask server:
    ```bash
    python app.py
    ```
+
+### Tests
+
+The tests use fake API responses, so they need no keys:
+
+```bash
+cd backend
+python -m unittest
+```
 
 ### Frontend Setup
 
@@ -64,18 +67,7 @@ A sophisticated route optimization tool designed to determine the best travel ro
    npm install
    ```
 
-3. Set up Firebase and Google Maps API keys in a `.env` file:
-   ```env
-   VITE_FIREBASE_API_KEY=your_firebase_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-   VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id
-   VITE_FIREBASE_APP_ID=your_firebase_app_id
-   VITE_FIREBASE_MEASUREMENT_ID=your_firebase_measurement_id
-   VITE_FIREBASE_GOOGLE_CLIENT_ID=your_firebase_google_client_id
-   VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
-   ```
+3. Copy `.env.example` to `.env.local` and fill in your Firebase and Google Maps keys.
 
 4. Start the development server:
    ```bash
