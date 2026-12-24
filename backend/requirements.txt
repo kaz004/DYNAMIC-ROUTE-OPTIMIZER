@@ -1,7 +1,4 @@
 Flask
 Flask-CORS
 requests
-polyline
-numpy
-Werkzeug
-dotenv
+python-dotenv
