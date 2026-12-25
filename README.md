@@ -1,52 +1,68 @@
-# 🚀 DYNAMIC-ROUTE-OPTIMIZER 🛣️
+# Dynamic Route Optimizer
 
-A sophisticated route optimization tool designed to determine the best travel routes by evaluating factors such as distance, time, emissions, weather conditions, and air quality. Ideal for environmentally conscious travelers and logistics professionals!
+Compares the driving routes between two places by time, distance and CO2, and shows the weather and air quality at the start.
 
-## ✨ Features
+## Demo
 
-- **Multiple Destinations**: Plan routes with multiple endpoints for comprehensive trips.
-- **Vehicle Options**: Select from various vehicle types: car, truck, van, bike, flying, and public transport.
-- **Package Weight Consideration**: Incorporate package weight for precise emissions calculations.
-- **Real-Time Integration**: Leverages Google Maps, OpenWeatherMap, and AQICN APIs for current data.
-- **Interactive Mapping**: Displays routes with markers and detailed info windows.
-- **Route Comparison**: Offers the optimal route alongside alternative options.
-- **Secure Access**: Features Google-based user authentication.
+https://github.com/user-attachments/assets/cbe7a5cd-bd40-44aa-8530-90134d60d698
 
-## 🛠️ Installation
+## How it works
 
-### Prerequisites
+1. You sign in with Google, then enter a start, a destination, a vehicle and a package weight.
+2. The backend asks Google Maps for the possible routes.
+3. It scores each one as `seconds + metres / 100` and picks the lowest, so time counts most and distance breaks close calls.
+4. It estimates the emissions of every route and adds the weather and air quality.
+5. The best route and the alternatives are drawn on the map.
 
-- Python 3.x
-- Node.js and npm
-- API Keys: Google Maps, OpenWeatherMap, AQICN, RapidAPI
-- Firebase Project for Authentication
+```mermaid
+graph LR
+    A[React app] --> B[Flask API]
+    B --> C[Google Maps: routes]
+    B --> D[OpenWeatherMap: weather]
+    B --> E[AQICN: air quality]
+    B --> F[RapidAPI: emissions]
+```
 
-### Backend Setup
+### Emissions
 
-1. Navigate to the `backend` directory:
-   ```bash
-   cd backend
-   ```
+Cars, flights and public transport use a carbon API. Trucks, vans and bikes, and any failed API call, use a fixed rate per kilometre that rises 1% for each kilogram carried:
 
-2. Set up and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+| Vehicle | g CO2 per km |
+| --- | --- |
+| Truck | 300 |
+| Flying | 250 |
+| Van | 200 |
+| Car | 120 |
+| Public transport | 50 |
+| Bike | 0 |
 
-3. Install required packages:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Set up
 
-4. Copy `.env.example` to `.env` and fill in the four API keys. The server will not start without them.
+You need Python 3, Node.js, a Firebase project with Google sign-in, and keys for Google Maps, OpenWeatherMap, AQICN and RapidAPI.
 
-5. Launch the Flask server:
-   ```bash
-   python app.py
-   ```
+**Backend**
 
-### Tests
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env         # add the four API keys
+python app.py
+```
+
+The server will not start without its keys.
+
+**Frontend**, in a second terminal
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local   # add the Firebase and Google Maps keys
+npm run dev
+```
+
+## Tests
 
 The tests use fake API responses, so they need no keys:
 
@@ -55,79 +71,16 @@ cd backend
 python -m unittest
 ```
 
-### Frontend Setup
+## Limits
 
-1. Move to the `frontend` directory:
-   ```bash
-   cd frontend
-   ```
+- Emissions are estimates, not measurements.
+- Emissions do not affect which route is picked. They are shown so you can compare.
+- Weather and air quality are for the starting point only.
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+## Built with
 
-3. Copy `.env.example` to `.env.local` and fill in your Firebase and Google Maps keys.
+React, Vite, Tailwind CSS, Firebase, Flask and the Google Maps API
 
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
+## Licence
 
-## 📖 Usage
-
-1. **Sign In**: Log in using your Google account.
-2. **Enter Locations**: Input your starting point and destination(s).
-3. **Choose Vehicle**: Select your vehicle type from the available options.
-4. **Specify Weight**: Add the package weight if applicable.
-5. **Optimize**: Hit the "Optimize Route" button to compute the best route.
-6. **Review**: Explore the optimal route and alternatives, including metrics like distance, duration, emissions, weather, and air quality.
-
-## 🔑 API Keys
-
-Obtain and configure the following API keys in the respective `.env` files:
-
-- Google Maps API Key
-- OpenWeatherMap API Key
-- AQICN API Key
-- RapidAPI Key (for CO2 emissions)
-- Firebase Configuration for Authentication
-
-## 🔄 Flowchart
-
-```mermaid
-graph TD
-    A[User Input] --> B[Backend API]
-    B --> C[Google Maps API]
-    B --> D[OpenWeatherMap API]
-    B --> E[AQICN API]
-    B --> F[RapidAPI for Emissions]
-    C --> G[Route Data]
-    D --> H[Weather Data]
-    E --> I[Air Quality Data]
-    F --> J[Emissions Data]
-    G --> K[Process and Compare Routes]
-    H --> K
-    I --> K
-    J --> K
-    K --> L[Frontend Display]
-```
-
-## 🎥 Video Demo
-
-Check out the demo video to see the application in action:
-
-
-https://github.com/user-attachments/assets/cbe7a5cd-bd40-44aa-8530-90134d60d698
-
-
-
-
-
-## 🤝 Contributing
-
-We welcome contributions! Please fork the repository and submit a pull request with your enhancements.
-
-## 📄 License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more details.
+[MIT](LICENSE)
